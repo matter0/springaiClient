@@ -1,0 +1,76 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: springai
+  ai:
+    mcp:
+      client:
+        tools-enabled: false # 禁用自动注入工具
+        type: sync
+        sse:
+          connections:
+            server1:
+              url: http://localhost:8081
+    ollama: # <--- 关键修改：将此块移至与 openai 对齐，且直接位于 spring.ai 下
+      base-url: http://localhost:11434 # Ollama 的根路径
+      chat:
+        options:
+          model: qwen3:8b
+          temperature: 0.8
+          top_p: 0.9
+          max_tokens: 1024
+      embedding:
+        dimensions: 1024
+        options:
+          model: embeddinggemma:latest
+    chat:          # Spring AI Chat Memory Redis 配置
+      memory:
+        redis:
+          expire-time: P7D  # 7天过期时间
+          max-messages: 100  # 最大消息数量限制
+          key-prefix: "chat:memory:"  # Redis 键前缀
+      history:
+        redis:
+          expire-time: P30D  # 30天过期时间
+          key-prefix: "chat:history:"  # Redis 键前缀
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "jdbc:mysql://localhost:3306/itheima?serverTimezone=Asia/Shanghai&useSSL=false&useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&tinyInt1isBit=false&allowPublicKeyRetrieval=true&allowMultiQueries=true&useServerPrepStmts=false"
+    username: root
+    password: 123456
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      database: 0
+      connect-timeout: 3s
+      timeout: 2s
+
+# MyBatis Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: debug
+    org.springframework.ai.chat.client: debug
+    org.springframework.ai.tool: debug
+    com.example.spal: debug
+    com.baomidou.mybatisplus: debug
+    root: info
+    org.springframework.ai: DEBUG
+    org.springframework.data.redis: DEBUG
+    io.lettuce.core: DEBUG  # Redis 客户端日志
+    org.springframework.ai.vectorstore: DEBUG
+    org.springframework.ai.chat.client.advisor.vectorstore: DEBUG
+    org.springframework.ai.chat.prompt: DEBUG
+
