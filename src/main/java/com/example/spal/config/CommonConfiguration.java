@@ -63,12 +63,11 @@ public class CommonConfiguration {
         return myRedisVectorStore;
     }
 
-
     @Bean
-    public ChatClient.Builder chatClientBuilder(OllamaChatModel model) {
-        return ChatClient.builder(model)
-                .defaultSystem(CUSTOMER_SERVICE_SYSTEM);
+    public ChatModel chatModel(OllamaChatModel chatModel){
+        return chatModel;
     }
+
 
 
 
